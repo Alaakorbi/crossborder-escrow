@@ -151,7 +151,7 @@ contract EscrowTest is Test {
         escrow.dispute(id, 0);
     }
 
-    function test_ArbiterRealeaseToSeller() public {
+    function test_ArbiterReleasesToSeller() public {
         uint256 id = _createDeal();
         _submit(id);
         vm.prank(buyer);
@@ -188,5 +188,47 @@ contract EscrowTest is Test {
         vm.prank(stranger);
         vm.expectRevert("Only arbiter");
         escrow.resolveDispute(id, 0, true);
+    }
+
+    function _status(uint256 id, uint256 index) internal view returns (Escrow.Status status) {
+        (, status,) = escrow.milestones(id, index);
+    }
+
+    // Full normal flow: 3 milestones, each submitted and approved in turn
+    function test_HappyPath_FullDeal() public {
+        uint256[] memory amounts = new uint256[](3);
+        amounts[0] = 1 ether;
+        amounts[1] = 2 ether;
+        amounts[2] = 3 ether;
+        uint256 buyerStart = buyer.balance;
+        uint256 sellerStart = seller.balance;
+
+        // 1. Buyer deposits the full 6 ether
+        vm.prank(buyer);
+        uint256 id = escrow.createDeal{value: 6 ether}(seller, arbiter, amounts);
+
+        assertEq(buyer.balance, buyerStart - 6 ether);
+        assertEq(address(escrow).balance, 6 ether);
+
+        // 2. For each milestone: submit, then approve
+        uint256 expectedEscrow = 6 ether;
+        for (uint256 i = 0; i < 3; i++) {
+            assertEq(uint256(_status(id, i)), uint256(Escrow.Status.Pending));
+
+            vm.prank(seller);
+            escrow.submitMilestone(id, i);
+            assertEq(uint256(_status(id, i)), uint256(Escrow.Status.Submitted));
+
+            vm.prank(buyer);
+            escrow.approveMilestone(id, i);
+            assertEq(uint256(_status(id, i)), uint256(Escrow.Status.Released));
+
+            expectedEscrow -= amounts[i];
+            assertEq(address(escrow).balance, expectedEscrow);
+        }
+        // 3. End state: seller has everything, escrow is empty
+        assertEq(seller.balance, sellerStart + 6 ether);
+        assertEq(address(escrow).balance, 0);
+        assertEq(buyer.balance, buyerStart - 6 ether);
     }
 }
