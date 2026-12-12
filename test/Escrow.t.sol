@@ -97,4 +97,94 @@ contract EscrowTest is Test {
         vm.expectRevert("Not submitted");
         escrow.approveMilestone(id, 0);
     }
+    //DAY 6
+    function _submit(uint256 id) internal {
+        vm.prank(seller);
+        escrow.submitMilestone(id, 0);
+    }
+
+    function test_SellerClaimsAfterTimeout() public {
+        uint256 id=_createDeal();
+        _submit(id);
+
+        vm.warp(block.timestamp + 7 days);
+
+        uint256 before = seller.balance;
+        vm.prank(seller);
+        escrow.claimAfterTimeout(id, 0);
+
+        assertEq(seller.balance, before + 1 ether);
+    }
+
+    function test_RevertWhen_ClaimTooEarly() public{
+        uint256 id = _createDeal();
+        _submit(id);
+
+        vm.warp(block.timestamp + 6 days);
+
+        vm.prank(seller);
+        vm.expectRevert("Too early");
+        escrow.claimAfterTimeout(id, 0);
+    }
+    function test_BuyerDisputes() public{
+        uint256 id = _createDeal();
+        _submit(id);
+
+        vm.prank(buyer);
+        escrow.dispute(id, 0);
+
+        (, Escrow.Status status, ) = escrow.milestones(id, 0);
+        assertEq(uint256(status), uint256(Escrow.Status.Disputed));
+        
+    }
+
+    function test_RevertWhen_DisputeAfterDeadline() public{
+        uint256 id = _createDeal();
+        _submit(id);
+
+        vm.warp(block.timestamp + 7 days);
+        
+        vm.prank(buyer);
+        vm.expectRevert("Review period over");
+        escrow.dispute(id, 0);
+    }
+
+    function test_ArbiterRealeaseToSeller() public {
+
+        uint256 id = _createDeal();
+        _submit(id);
+        vm.prank(buyer);
+        escrow.dispute(id, 0);
+
+        uint256 before = seller.balance;
+        vm.prank(arbiter);
+        escrow.resolveDispute(id, 0, true);
+
+        assertEq(seller.balance, before + 1 ether);
+    }
+    function test_ArbiterRefundsBuyer() public {
+        uint256 id = _createDeal();
+        _submit(id);
+        vm.prank(buyer);
+        escrow.dispute(id, 0);
+
+        uint256 before = buyer.balance;
+        vm.prank(arbiter);
+        escrow.resolveDispute(id, 0, false);
+
+        assertEq(buyer.balance, before + 1 ether);
+        (, Escrow.Status status, ) = escrow.milestones(id, 0);
+        assertEq(uint256(status), uint256(Escrow.Status.Refunded));
+    }
+
+    function test_RevertWhen_StrangerResolves() public{
+        uint256 id = _createDeal();
+        _submit(id);
+        vm.prank(buyer);
+        escrow.dispute(id, 0);
+
+        vm.prank(stranger);
+        vm.expectRevert("Only arbiter");
+        escrow.resolveDispute(id, 0, true);
+    }
 }
