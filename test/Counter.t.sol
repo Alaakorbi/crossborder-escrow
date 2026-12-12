@@ -16,12 +16,14 @@ contract CounterTest is Test {
         counter.increment();
         assertEq(counter.number(), 1);
     }
-    function test_Decrement() public{
+
+    function test_Decrement() public {
         counter.setNumber(5);
         counter.decrement();
         assertEq(counter.number(), 4);
     }
-    function test_RevertWhen_NotOwner() public{
+
+    function test_RevertWhen_NotOwner() public {
         vm.prank(address(0xBEEF));
         vm.expectRevert("Not owner");
         counter.setNumber(10);
@@ -32,12 +34,12 @@ contract CounterTest is Test {
         assertEq(counter.number(), x);
     }
 
-    function test_DepositAndWithdraw() public{
+    function test_DepositAndWithdraw() public {
         counter.deposit{value: 1 ether}();
         assertEq(counter.balance(), 1 ether);
 
         counter.withdraw();
         assertEq(counter.balance(), 0);
     }
-    receive() external payable{}
+    receive() external payable {}
 }

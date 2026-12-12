@@ -37,7 +37,8 @@ contract EscrowTest is Test {
         vm.expectRevert("Deposit must equal total");
         escrow.createDeal{value: 2 ether}(seller, arbiter, amounts);
     }
-        function _createDeal() internal returns (uint256 id) {
+
+    function _createDeal() internal returns (uint256 id) {
         uint256[] memory amounts = new uint256[](2);
         amounts[0] = 1 ether;
         amounts[1] = 2 ether;
@@ -97,6 +98,7 @@ contract EscrowTest is Test {
         vm.expectRevert("Not submitted");
         escrow.approveMilestone(id, 0);
     }
+
     //DAY 6
     function _submit(uint256 id) internal {
         vm.prank(seller);
@@ -104,7 +106,7 @@ contract EscrowTest is Test {
     }
 
     function test_SellerClaimsAfterTimeout() public {
-        uint256 id=_createDeal();
+        uint256 id = _createDeal();
         _submit(id);
 
         vm.warp(block.timestamp + 7 days);
@@ -116,7 +118,7 @@ contract EscrowTest is Test {
         assertEq(seller.balance, before + 1 ether);
     }
 
-    function test_RevertWhen_ClaimTooEarly() public{
+    function test_RevertWhen_ClaimTooEarly() public {
         uint256 id = _createDeal();
         _submit(id);
 
@@ -126,31 +128,30 @@ contract EscrowTest is Test {
         vm.expectRevert("Too early");
         escrow.claimAfterTimeout(id, 0);
     }
-    function test_BuyerDisputes() public{
+
+    function test_BuyerDisputes() public {
         uint256 id = _createDeal();
         _submit(id);
 
         vm.prank(buyer);
         escrow.dispute(id, 0);
 
-        (, Escrow.Status status, ) = escrow.milestones(id, 0);
+        (, Escrow.Status status,) = escrow.milestones(id, 0);
         assertEq(uint256(status), uint256(Escrow.Status.Disputed));
-        
     }
 
-    function test_RevertWhen_DisputeAfterDeadline() public{
+    function test_RevertWhen_DisputeAfterDeadline() public {
         uint256 id = _createDeal();
         _submit(id);
 
         vm.warp(block.timestamp + 7 days);
-        
+
         vm.prank(buyer);
         vm.expectRevert("Review period over");
         escrow.dispute(id, 0);
     }
 
     function test_ArbiterRealeaseToSeller() public {
-
         uint256 id = _createDeal();
         _submit(id);
         vm.prank(buyer);
@@ -162,6 +163,7 @@ contract EscrowTest is Test {
 
         assertEq(seller.balance, before + 1 ether);
     }
+
     function test_ArbiterRefundsBuyer() public {
         uint256 id = _createDeal();
         _submit(id);
@@ -173,11 +175,11 @@ contract EscrowTest is Test {
         escrow.resolveDispute(id, 0, false);
 
         assertEq(buyer.balance, before + 1 ether);
-        (, Escrow.Status status, ) = escrow.milestones(id, 0);
+        (, Escrow.Status status,) = escrow.milestones(id, 0);
         assertEq(uint256(status), uint256(Escrow.Status.Refunded));
     }
 
-    function test_RevertWhen_StrangerResolves() public{
+    function test_RevertWhen_StrangerResolves() public {
         uint256 id = _createDeal();
         _submit(id);
         vm.prank(buyer);
