@@ -450,9 +450,10 @@ contract EscrowTest is Test {
         amounts[1] = b;
 
         vm.prank(buyer);
-        escrow.createDeal{value: a + b}(seller,arbiter, amounts);
-        assertEq(address(escrow).balance, a +b);
+        escrow.createDeal{value: a + b}(seller, arbiter, amounts);
+        assertEq(address(escrow).balance, a + b);
     }
+
     // day 10
     function test_ReentrancyBlocked() public {
         ReentrantSeller attacker = new ReentrantSeller(escrow);
@@ -474,7 +475,8 @@ contract EscrowTest is Test {
         assertFalse(attacker.reenterWorked());
     }
 }
-    contract ReentrantSeller {
+
+contract ReentrantSeller {
     Escrow public escrow;
     uint256 public dealId;
     uint256 public index;
@@ -496,6 +498,7 @@ contract EscrowTest is Test {
     function claim() external {
         escrow.claimAfterTimeout(dealId, index);
     }
+
     receive() external payable {
         try escrow.claimAfterTimeout(dealId, index) {
             reenterWorked = true;

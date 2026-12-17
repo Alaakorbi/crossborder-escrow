@@ -158,5 +158,4 @@ contract Escrow {
         (bool ok,) = payable(to).call{value: amount}("");
         require(ok, "Payment failed");
     }
-    
 }
