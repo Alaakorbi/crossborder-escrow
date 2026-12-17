@@ -34,7 +34,7 @@ Each milestone moves independently: `Pending -> Submitted -> Released`, or `Subm
 ## Run it yourself
 
 ```bash
-git clone <your-repo-url>
+git clone https://github.com/Alaakorbi/crossborder-escrow.git
 cd crossborder-escrow
 forge build
 forge test -vv
