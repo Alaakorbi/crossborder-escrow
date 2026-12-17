@@ -1,0 +1,4 @@
+'forge clean' running (wd: /home/alaa/crossborder-escrow)
+'forge config --json' running
+'forge build --build-info --deny never --skip ./test/** ./script/** --force' running (wd: /home/alaa/crossborder-escrow)
+INFO:Slither:. analyzed (1 contracts with 102 detectors), 0 result(s) found

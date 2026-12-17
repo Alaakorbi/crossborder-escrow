@@ -1,66 +1,69 @@
-## Foundry
+# Cross-Border Milestone Escrow
 
-**Foundry is a blazing fast, portable and modular toolkit for Ethereum application development written in Rust.**
+A smart contract for trustless payments between strangers. The buyer locks the full payment in the contract, and each milestone is paid out only by a rule: buyer approval, a review-period timeout, or an arbiter's decision.
 
-Foundry consists of:
+**Status:** tested, analysed with Slither, deployed and verified on Ethereum Sepolia. **Not audited. Do not use with real money.**
 
-- **Forge**: Ethereum testing framework (like Truffle, Hardhat and DappTools).
-- **Cast**: Swiss army knife for interacting with EVM smart contracts, sending transactions and getting chain data.
-- **Anvil**: Local Ethereum node, akin to Ganache, Hardhat Network.
-- **Chisel**: Fast, utilitarian, and verbose solidity REPL.
+- **Contract (Sepolia):** [`0x8e06171CebE44c5Ca454a49C284e1AB69dB91beA`](https://sepolia.etherscan.io/address/0x8e06171CebE44c5Ca454a49C284e1AB69dB91beA#code)
+- **Full report:** [`docs/Escrow_Report_Alaa_Korbi_Final.pdf`](docs/Escrow_Report_Alaa_Korbi_Final.pdf)
 
-## Documentation
+## How it works
 
-https://book.getfoundry.sh/
+Roles: **Buyer** (deposits, approves, disputes), **Seller** (submits, claims after timeout), **Arbiter** (resolves disputes only).
 
-## Usage
+Each milestone moves independently: `Pending -> Submitted -> Released`, or `Submitted -> Disputed -> Released / Refunded`.
 
-### Build
+| Function | Purpose |
+|---|---|
+| `createDeal(seller, arbiter, amounts[])` | Open a deal; ETH sent must equal the sum of the amounts |
+| `submitMilestone(dealID, index)` | Seller marks work as delivered, review period starts |
+| `approveMilestone(dealID, index)` | Buyer accepts, seller is paid |
+| `dispute(dealID, index)` | Buyer objects within the review period |
+| `claimAfterTimeout(dealID, index)` | Seller collects if the buyer stays silent |
+| `resolveDispute(dealID, index, releaseToSeller)` | Arbiter pays the seller or refunds the buyer |
 
-```shell
-$ forge build
+## Results
+
+| Check | Result |
+|---|---|
+| Tests (Foundry) | 35 passed, 0 failed (includes reentrancy attack and fuzz test) |
+| Coverage | Lines 100%, statements 100%, functions 100%, branches 85.42% |
+| Slither | 7 findings reviewed, 0 after annotation (all false positives or accepted by design) |
+| Deployment | Sepolia, source verified on Etherscan (Exact Match) and Sourcify |
+
+## Run it yourself
+
+```bash
+git clone <your-repo-url>
+cd crossborder-escrow
+forge build
+forge test -vv
+forge coverage
+slither .
 ```
 
-### Test
+Requires [Foundry](https://book.getfoundry.sh/) and [Slither](https://github.com/crytic/slither).
 
-```shell
-$ forge test
+## Repository layout
+
+```
+src/Escrow.sol        the contract
+test/Escrow.t.sol     35 tests
+SPEC.md               one-page specification
+THREAT_MODEL.md       threats and how each is handled
+slither-report.txt    static analysis output
+test-summary.txt      test and coverage output
+docs/                 final report and screenshots
 ```
 
-### Format
+## Known limitations
 
-```shell
-$ forge fmt
-```
+- A single trusted arbiter decides disputes.
+- ETH only (no stablecoins yet).
+- Evidence of delivery is off-chain.
+- Testnet only, no professional audit.
 
-### Gas Snapshots
+## Author
 
-```shell
-$ forge snapshot
-```
+Alaa Korbi, December 2026
 
-### Anvil
-
-```shell
-$ anvil
-```
-
-### Deploy
-
-```shell
-$ forge script script/Counter.s.sol:CounterScript --rpc-url <your_rpc_url> --private-key <your_private_key>
-```
-
-### Cast
-
-```shell
-$ cast <subcommand>
-```
-
-### Help
-
-```shell
-$ forge --help
-$ anvil --help
-$ cast --help
-```

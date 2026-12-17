@@ -1,0 +1,46 @@
+Compiler run successful!
+
+Ran 35 tests for test/Escrow.t.sol:EscrowTest
+[PASS] testFuzz_CreateDeal(uint256,uint256) (runs: 256, μ: 217968, ~: 218061)
+[PASS] test_ArbiterRefundsBuyer() (gas: 383556)
+[PASS] test_ArbiterReleasesToSeller() (gas: 372420)
+[PASS] test_BuyerApprovesAndSellerGetsPaid() (gas: 336478)
+[PASS] test_BuyerDisputes() (gas: 334916)
+[PASS] test_CreateDeal() (gas: 215434)
+[PASS] test_HappyPath_FullDeal() (gas: 789526)
+[PASS] test_MilestonesAreIndependent() (gas: 497649)
+[PASS] test_ReentrancyBlocked() (gas: 808985)
+[PASS] test_RevertWhen_ApproveBeforeSubmit() (gas: 246385)
+[PASS] test_RevertWhen_ApproveDisputedMilestone() (gas: 355120)
+[PASS] test_RevertWhen_ApproveTwice() (gas: 366745)
+[PASS] test_RevertWhen_ArbiterIsZeroAddress() (gas: 37557)
+[PASS] test_RevertWhen_BuyerIsSeller() (gas: 37740)
+[PASS] test_RevertWhen_BuyerResolves() (gas: 350714)
+[PASS] test_RevertWhen_BuyerSubmits() (gas: 241688)
+[PASS] test_RevertWhen_ClaimDisputedMilestone() (gas: 355653)
+[PASS] test_RevertWhen_ClaimTooEarly() (gas: 322134)
+[PASS] test_RevertWhen_ClaimTwice() (gas: 365203)
+[PASS] test_RevertWhen_DisputeAfterDeadline() (gas: 322131)
+[PASS] test_RevertWhen_NoMilestones() (gas: 39128)
+[PASS] test_RevertWhen_ResolveNotDisputed() (gas: 319503)
+[PASS] test_RevertWhen_ResolveTwice() (gas: 403312)
+[PASS] test_RevertWhen_SellerApproves() (gas: 314544)
+[PASS] test_RevertWhen_SellerDisputes() (gas: 314412)
+[PASS] test_RevertWhen_SellerIsZeroAddress() (gas: 37425)
+[PASS] test_RevertWhen_StrangerApproves() (gas: 316426)
+[PASS] test_RevertWhen_StrangerResolves() (gas: 352682)
+[PASS] test_RevertWhen_StrangerSubmits() (gas: 243687)
+[PASS] test_RevertWhen_SubmitBadIndex() (gas: 243819)
+[PASS] test_RevertWhen_SubmitTwice() (gas: 319175)
+[PASS] test_RevertWhen_WrongDeposit() (gas: 46839)
+[PASS] test_RevertWhen_ZeroAmountMilestone() (gas: 47347)
+[PASS] test_SellerClaimsAfterTimeout() (gas: 334594)
+[PASS] test_SellerSubmits() (gas: 299048)
+Suite result: ok. 35 passed; 0 failed; 0 skipped; finished in 13.17ms (25.24ms CPU time)
+
+╭------------+--------+--------+---------╮
+| Test Suite | Passed | Failed | Skipped |
++========================================+
+| EscrowTest | 35     | 0      | 0       |
+╰------------+--------+--------+---------╯
+
