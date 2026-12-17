@@ -56,7 +56,7 @@
 - Not audited by a professional firm and only tested locally and on the Sepolia testnet, so it is a prototype and not for real money
 
 ## Tools used
-- Foundry (forge) for 40 tests, including fuzz tests and a reentrancy attack test
+- Foundry (forge) for 35 tests, including fuzz tests and a reentrancy attack test
 - Slither for static analysis: no high or medium findings, compiler version pinned to 0.8.39
 
 
