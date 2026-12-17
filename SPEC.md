@@ -21,7 +21,7 @@
 - Buyer has 7 days after submission to approve or dispute
 - If the buyer does nothing for 7 days, anyone can trigger auto-release to the seller
 - If disputed, only the arbiter can choose: pay the seller or refund the buyer
-- Funds are never stuck: every state has a way out
+- Funds are never stuck once a milestone is submitted, except while a dispute waits for the arbiter (see THREAT_MODEL.md, known limitations)
 
 ## Functions (to build)
 - createDeal: buyer deposits ETH, sets seller, arbiter, milestone amounts

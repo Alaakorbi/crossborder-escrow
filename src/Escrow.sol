@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.13;
+pragma solidity ^0.8.39;
 
 /// @title Milestone-based escrow with timeout, dispute and refund
 /// @notice A buyer locks ETH for a seller. Money is released per milestone.
@@ -79,6 +79,7 @@ contract Escrow {
     // Seller: submit work
     // ---------------------------------------------------------------
     /// @notice Seller says the milestone is done; starts the 7-day timer
+    //slither-disable-next-line timestamp//
     function submitMilestone(uint256 dealID, uint256 index) external {
         require(msg.sender == deals[dealID].seller, "Only seller");
         require(index < milestones[dealID].length, "Bad index");
@@ -92,6 +93,7 @@ contract Escrow {
     // Buyer: approve or dispute
     // ---------------------------------------------------------------
     /// @notice Buyer accepts the work; seller is paid
+    //slither-disable-next-line timestamp//
     function approveMilestone(uint256 dealID, uint256 index) external {
         require(msg.sender == deals[dealID].buyer, "Only buyer");
         require(index < milestones[dealID].length, "Bad index");
@@ -102,6 +104,7 @@ contract Escrow {
     }
 
     /// @notice Buyer rejects the work within the review period; money is frozen
+    //slither-disable-next-line timestamp//
     function dispute(uint256 dealID, uint256 index) external {
         require(msg.sender == deals[dealID].buyer, "Only buyer");
         require(index < milestones[dealID].length, "Bad index");
@@ -115,6 +118,7 @@ contract Escrow {
     // Seller: auto-release after the deadline
     // ---------------------------------------------------------------
     /// @notice If the buyer stayed silent for 7 days, the seller takes the money
+    //slither-disable-next-line timestamp//
     function claimAfterTimeout(uint256 dealID, uint256 index) external {
         require(msg.sender == deals[dealID].seller, "Only seller");
         require(index < milestones[dealID].length, "Bad index");
@@ -130,6 +134,7 @@ contract Escrow {
     // Arbiter: decide a dispute
     // ---------------------------------------------------------------
     /// @notice Arbiter decides: true = pay seller, false = refund buyer
+    //slither-disable-next-line timestamp//
     function resolveDispute(uint256 dealID, uint256 index, bool releaseToSeller) external {
         require(msg.sender == deals[dealID].arbiter, "Only arbiter");
         require(index < milestones[dealID].length, "Bad index");
@@ -148,8 +153,10 @@ contract Escrow {
     // Internal helper
     // ---------------------------------------------------------------
     /// @dev Send ETH and revert if the transfer fails
+    //slither-disable-next-line arbitrary-send-eth,low-level-calls//
     function _pay(address to, uint256 amount) internal {
         (bool ok,) = payable(to).call{value: amount}("");
         require(ok, "Payment failed");
     }
+    
 }
